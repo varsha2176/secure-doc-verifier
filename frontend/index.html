@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocVerify — Secure Document Verification</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2563EB;
+  --primary-dark:#1E40AF;
+  --accent:#06B6D4;
+  --bg:#F8FAFC;
+  --sidebar:#0F172A;
+  --card:#FFFFFF;
+  --border:#E5E7EB;
+  --text:#1F2937;
+  --text-light:#6B7280;
+  --pending:#F59E0B;
+  --approved:#10B981;
+  --rejected:#EF4444;
+  --info:#3B82F6;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+}
+/* NAVBAR */
+nav{
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 40px;
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 3px rgba(0,0,0,0.05);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.logo{
+  font-size:24px;
+  font-weight:800;
+  color:var(--primary);
+  letter-spacing:-0.5px;
+}
+.nav-r{display:flex;gap:12px;align-items:center;}
+/* BUTTONS */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 24px;
+  border-radius:8px;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  transition:all 0.2s;
+  white-space:nowrap;
+  text-decoration:none;
+}
+.btn-primary{
+  background:var(--primary);
+  color:#fff;
+  box-shadow:0 1px 2px rgba(37,99,235,0.2);
+}
+.btn-primary:hover{
+  background:var(--primary-dark);
+  box-shadow:0 4px 12px rgba(37,99,235,0.3);
+  transform:translateY(-1px);
+}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-outline{
+  background:transparent;
+  color:var(--text-light);
+  border:1.5px solid var(--border);
+}
+.btn-outline:hover{
+  color:var(--primary);
+  border-color:var(--primary);
+  background:rgba(37,99,235,0.05);
+}
+.btn-danger{
+  background:rgba(239,68,68,0.1);
+  color:var(--rejected);
+  border:1.5px solid rgba(239,68,68,0.3);
+}
+.btn-danger:hover{background:rgba(239,68,68,0.15);}
+.btn-full{width:100%;padding:12px;font-size:15px;}
+/* AUTH PAGES */
+.auth-page{
+  min-height:calc(100vh - 70px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+  background:linear-gradient(135deg,rgba(37,99,235,0.05) 0%,rgba(6,182,212,0.05) 100%);
+}
+.auth-box{
+  width:100%;
+  max-width:440px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:48px;
+  box-shadow:0 4px 6px rgba(0,0,0,0.05),0 10px 20px rgba(0,0,0,0.05);
+}
+.auth-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(37,99,235,0.1);
+  color:var(--primary);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  padding:6px 14px;
+  border-radius:20px;
+  margin-bottom:24px;
+}
+.auth-title{
+  font-size:32px;
+  font-weight:800;
+  margin-bottom:8px;
+  color:var(--text);
+}
+.auth-subtitle{
+  font-size:14px;
+  color:var(--text-light);
+  margin-bottom:32px;
+}
+.form-group{margin-bottom:20px;}
+.form-group label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:8px;
+}
+.form-group input,
+.form-group select{
+  width:100%;
+  padding:12px 16px;
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+  font-family:inherit;
+  font-size:14px;
+  outline:none;
+  transition:all 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(37,99,235,0.1);
+  background:var(--card);
+}
+.alert{
+  padding:14px 16px;
+  border-radius:8px;
+  font-size:13px;
+  display:none;
+  margin-top:16px;
+}
+.alert.success{
+  background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.3);
+  color:var(--approved);
+}
+.alert.error{
+  background:rgba(239,68,68,0.1);
+  border:1px solid rgba(239,68,68,0.3);
+  color:var(--rejected);
+}
+.auth-switch{
+  text-align:center;
+  margin-top:24px;
+  font-size:14px;
+  color:var(--text-light);
+}
+.link-btn{
+  background:none;
+  border:none;
+  color:var(--primary);
+  cursor:pointer;
+  font-size:14px;
+  font-family:inherit;
+  font-weight:600;
+  text-decoration:none;
+}
+.link-btn:hover{text-decoration:underline;}
+/* DASHBOARD */
+.dashboard{display:flex;min-height:calc(100vh - 70px);}
+.sidebar{
+  width:260px;
+  background:var(--sidebar);
+  padding:24px 16px;
+  display:none;
+  flex-direction:column;
+  gap:4px;
+}
+.sidebar.active{display:flex;}
+.sidebar-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 16px;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:500;
+  color:rgba(255,255,255,0.7);
+  cursor:pointer;
+  border:none;
+  background:none;
+  width:100%;
+  text-align:left;
+  transition:all 0.2s;
+  text-decoration:none;
+}
+.sidebar-item:hover{
+  color:#fff;
+  background:rgba(255,255,255,0.1);
+}
+.sidebar-item.active{
+  color:#fff;
+  background:var(--primary);
+}
+.sidebar-sep{
+  height:1px;
+  background:rgba(255,255,255,0.1);
+  margin:12px 0;
+}
+.sidebar-bottom{
+  margin-top:auto;
+  padding-top:16px;
+}
+.main-content{
+  flex:1;
+  padding:40px;
+  max-width:900px;
+}
+/* PAGE HEADER */
+.page-header{
+  margin-bottom:32px;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.page-header h1{
+  font-size:28px;
+  font-weight:800;
+  margin-bottom:4px;
+  color:var(--text);
+}
+.page-header p{
+  font-size:14px;
+  color:var(--text-light);
+}
+/* CARD */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:32px;
+  margin-bottom:24px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.05);
+}
+/* UPLOAD DROP ZONE */
+.drop-zone{
+  border:2px dashed var(--border);
+  border-radius:12px;
+  padding:48px 24px;
+  text-align:center;
+  cursor:pointer;
+  position:relative;
+  transition:all 0.2s;
+  background:var(--bg);
+}
+.drop-zone input{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  cursor:pointer;
+  width:100%;
+  height:100%;
+}
+.drop-zone:hover{
+  border-color:var(--primary);
+  background:rgba(37,99,235,0.03);
+}
+.drop-zone.has-file{
+  border-color:var(--approved);
+  background:rgba(16,185,129,0.03);
+}
+.drop-icon{
+  font-size:48px;
+  margin-bottom:12px;
+  opacity:0.6;
+}
+.drop-text{
+  font-size:14px;
+  color:var(--text-light);
+  margin-bottom:4px;
+}
+.drop-filename{
+  font-size:14px;
+  font-weight:600;
+  color:var(--approved);
+  margin-top:12px;
+}
+/* SPINNER */
+.spinner-wrap{
+  display:none;
+  text-align:center;
+  padding:60px;
+}
+.spinner-wrap.active{display:block;}
+.spinner{
+  width:48px;
+  height:48px;
+  margin:0 auto 16px;
+  border:4px solid var(--border);
+  border-top-color:var(--primary);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+.spinner-text{
+  font-size:14px;
+  color:var(--text-light);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* RESULT CARD */
+.result-card{
+  margin-top:24px;
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:32px;
+  animation:fadeIn 0.3s ease;
+  box-shadow:0 1px 3px rgba(0,0,0,0.05);
+}
+.result-card.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.result-header{
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  margin-bottom:24px;
+}
+.result-icon{font-size:40px;}
+.result-title{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:4px;
+}
+.result-subtitle{
+  font-size:14px;
+  color:var(--text-light);
+}
+/* METRICS */
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-bottom:24px;
+}
+.metric{
+  background:var(--bg);
+  border-radius:8px;
+  padding:20px;
+  text-align:center;
+}
+.metric-label{
+  font-size:11px;
+  color:var(--text-light);
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  margin-bottom:8px;
+  font-weight:600;
+}
+.metric-value{
+  font-size:28px;
+  font-weight:800;
+}
+.metric-value.green{color:var(--approved);}
+.metric-value.yellow{color:var(--pending);}
+.metric-value.red{color:var(--rejected);}
+.metric-value.blue{color:var(--primary);}
+/* HASH ROW */
+.hash-label{
+  font-size:12px;
+  color:var(--text-light);
+  font-weight:600;
+  margin-bottom:8px;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.hash-row{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+.hash-value{
+  font-family:'Courier New',monospace;
+  font-size:12px;
+  color:var(--text);
+  word-break:break-all;
+  flex:1;
+  line-height:1.6;
+}
+.copy-btn{
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  color:var(--text-light);
+  padding:8px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:600;
+  flex-shrink:0;
+  transition:all 0.2s;
+}
+.copy-btn:hover{
+  color:var(--primary);
+  border-color:var(--primary);
+}
+.copy-btn.copied{
+  color:var(--approved);
+  border-color:var(--approved);
+}
+/* BADGES */
+.badge{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+}
+.badge.low{background:rgba(16,185,129,0.15);color:var(--approved);}
+.badge.medium{background:rgba(245,158,11,0.15);color:var(--pending);}
+.badge.high{background:rgba(239,68,68,0.15);color:var(--rejected);}
+.badge.pending{background:rgba(245,158,11,0.15);color:var(--pending);}
+.badge.verified{background:rgba(16,185,129,0.15);color:var(--approved);}
+.badge.rejected{background:rgba(239,68,68,0.15);color:var(--rejected);}
+/* DOCUMENT ITEM */
+.doc-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:24px;
+  margin-bottom:16px;
+  transition:all 0.2s;
+}
+.doc-item:hover{
+  border-color:var(--primary);
+  box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+.doc-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.doc-name{
+  font-weight:700;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.doc-meta{
+  display:flex;
+  gap:20px;
+  font-size:13px;
+  color:var(--text-light);
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+/* STATUS BANNER */
+.status-banner{
+  padding:16px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.7;
+}
+.status-banner.pending{
+  background:rgba(245,158,11,0.1);
+  border-left:3px solid var(--pending);
+  color:#92400E;
+}
+.status-banner.verified{
+  background:rgba(16,185,129,0.1);
+  border-left:3px solid var(--approved);
+  color:#065F46;
+}
+.status-banner.rejected{
+  background:rgba(239,68,68,0.1);
+  border-left:3px solid var(--rejected);
+  color:#991B1B;
+}
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;
+  padding:80px 20px;
+  color:var(--text-light);
+}
+.empty-icon{
+  font-size:64px;
+  margin-bottom:16px;
+  opacity:0.5;
+}
+/* TOAST */
+.toast{
+  position:fixed;
+  bottom:32px;
+  right:32px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 20px;
+  font-size:14px;
+  display:none;
+  gap:10px;
+  align-items:center;
+  box-shadow:0 10px 40px rgba(0,0,0,0.15);
+  z-index:999;
+  min-width:280px;
+}
+.toast.active{
+  display:flex;
+  animation:slideIn 0.3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(100px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{
+  border-color:var(--approved);
+  color:var(--approved);
+}
+.toast.error{
+  border-color:var(--rejected);
+  color:var(--rejected);
+}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .main-content{padding:24px 16px;}
+  .auth-box{padding:32px 24px;}
+  .metrics{grid-template-columns:1fr 1fr;}
+  nav{padding:0 20px;}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">DocVerify</div>
+  <div class="nav-r" id="navR">
+    <button class="btn btn-outline" onclick="showAuth('login')">Login</button>
+    <button class="btn btn-primary" onclick="showAuth('register')">Sign Up</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-item active" id="nav0" onclick="showPane('upload',0)">📤 Upload Document</button>
+    <button class="sidebar-item" id="nav1" onclick="showPane('docs',1)">📁 My Documents</button>
+    <button class="sidebar-item" id="nav2" onclick="showPane('verify',2)">🔍 Verify Hash</button>
+    <div class="sidebar-sep"></div>
+    <div class="sidebar-bottom">
+      <button class="sidebar-item" onclick="doLogout()" style="color:var(--rejected)">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- AUTH WRAPPER -->
+  <div id="authWrapper" style="flex:1">
+    <!-- LOGIN -->
+    <div id="page-login" class="auth-page">
+      <div class="auth-box">
+        <div class="auth-chip">🔐 Secure Access</div>
+        <div class="auth-title">Welcome Back</div>
+        <div class="auth-subtitle">Sign in to your secure document verification portal</div>
+        <form onsubmit="doLogin(event)">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter your password" required>
+          </div>
+          <button class="btn btn-primary btn-full" type="submit">Sign In →</button>
+        </form>
+        <div class="alert" id="loginAlert"></div>
+        <div class="auth-switch">
+          Don't have an account? <button class="link-btn" onclick="showAuth('register')">Create one</button>
+        </div>
+        <div class="auth-switch" style="margin-top:12px">
+          <a href="admin.html" class="link-btn" style="font-size:12px;opacity:0.7">Admin Login →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="page-register" class="auth-page" style="display:none">
+      <div class="auth-box">
+        <div class="auth-chip">✨ New Account</div>
+        <div class="auth-title">Create Account</div>
+        <div class="auth-subtitle">Start verifying documents with AI-powered fraud detection</div>
+        <form onsubmit="doRegister(event)">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input id="regName" type="text" placeholder="Your full name" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input id="regEmail" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input id="regPassword" type="password" placeholder="Minimum 6 characters" required minlength="6">
+          </div>
+          <button class="btn btn-primary btn-full" type="submit">Create Account →</button>
+        </form>
+        <div class="alert" id="regAlert"></div>
+        <div class="auth-switch">
+          Already have an account? <button class="link-btn" onclick="showAuth('login')">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PANES -->
+  <div id="dashboardContent" class="main-content" style="display:none">
+    
+    <!-- UPLOAD PANE -->
+    <div id="pane-upload">
+      <div class="page-header">
+        <div>
+          <h1>Upload Document</h1>
+          <p>AI-powered fraud analysis · SHA-256 hashing · Admin verification required</p>
+        </div>
+      </div>
+      
+      <div class="card">
+        <form onsubmit="doUpload(event)">
+          <div class="form-group">
+            <label>Document Type</label>
+            <select id="docType" required>
+              <option value="">— Select document type —</option>
+              <option value="aadhar">🪪 Aadhar Card</option>
+              <option value="pan">💳 PAN Card</option>
+              <option value="degree">🎓 Degree Certificate</option>
+              <option value="marksheet">📋 Marksheet</option>
+              <option value="passport">🛂 Passport</option>
+              <option value="other">📄 Other Document</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Upload File (JPG, PNG, PDF — max 5 MB)</label>
+            <div class="drop-zone" id="dropZone">
+              <input type="file" id="docFile" accept=".jpg,.jpeg,.png,.pdf" onchange="handleFile(this)">
+              <div class="drop-icon">☁️</div>
+              <div class="drop-text">Drag and drop your file here, or click to browse</div>
+              <div class="drop-filename" id="fileName"></div>
+            </div>
+          </div>
+          
+          <button class="btn btn-primary btn-full" id="uploadBtn" type="submit" style="margin-top:8px">
+            🔍 Analyze Document
+          </button>
+        </form>
+      </div>
+
+      <div class="spinner-wrap" id="uploadSpinner">
+        <div class="spinner"></div>
+        <div class="spinner-text">Running AI fraud analysis… please wait (15–30 seconds)</div>
+      </div>
+
+      <div class="result-card" id="uploadResult">
+        <div class="result-header">
+          <div class="result-icon" id="resultIcon"></div>
+          <div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+          </div>
+        </div>
+        
+        <div class="metrics" id="resultMetrics"></div>
+        
+        <div class="hash-label">SHA-256 Hash — Copy and use in Verify Hash tab</div>
+        <div class="hash-row">
+          <div class="hash-value" id="resultHash"></div>
+          <button class="copy-btn" onclick="copyHash(document.getElementById('resultHash').textContent,this)">Copy</button>
+        </div>
+        
+        <div id="resultInfo"></div>
+      </div>
+    </div>
+
+    <!-- MY DOCUMENTS PANE -->
+    <div id="pane-docs" style="display:none">
+      <div class="page-header">
+        <div>
+          <h1>My Documents</h1>
+          <p>Track all uploaded documents and their verification status</p>
+        </div>
+        <button class="btn btn-outline" onclick="loadDocs()">↻ Refresh</button>
+      </div>
+      
+      <div class="spinner-wrap" id="docsSpinner">
+        <div class="spinner"></div>
+      </div>
+      
+      <div id="docsList"></div>
+    </div>
+
+    <!-- VERIFY HASH PANE -->
+    <div id="pane-verify" style="display:none">
+      <div class="page-header">
+        <div>
+          <h1>Verify Document</h1>
+          <p>Enter SHA-256 hash to check document authenticity and blockchain status</p>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="hash-label">Document Hash (64 characters)</div>
+        <div style="display:flex;gap:12px;margin-bottom:8px">
+          <input type="text" id="verifyHashInput" placeholder="Paste full SHA-256 hash here…" style="flex:1;padding:12px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-family:monospace;font-size:12px;outline:none">
+          <button class="btn btn-primary" onclick="doVerify()">✅ Verify</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-light)">
+          Copy the full hash from My Documents and paste it here to verify authenticity.
+        </div>
+      </div>
+      
+      <div class="result-card" id="verifyResult"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='http://localhost:8000';
+let token=localStorage.getItem('dv_tok');
+
+window.onload=()=>{
+  if(token)initDashboard();
+  else showAuth('login');
+};
+
+function showAuth(page){
+  document.getElementById('page-login').style.display=page==='login'?'flex':'none';
+  document.getElementById('page-register').style.display=page==='register'?'flex':'none';
+  document.getElementById('authWrapper').style.display='block';
+  document.getElementById('dashboardContent').style.display='none';
+  document.getElementById('sidebar').classList.remove('active');
+}
+
+async function doRegister(e){
+  e.preventDefault();
+  const alert=document.getElementById('regAlert');
+  alert.style.display='none';
+  
+  try{
+    const r=await fetch(`${API}/auth/register`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name:document.getElementById('regName').value,
+        email:document.getElementById('regEmail').value,
+        password:document.getElementById('regPassword').value
+      })
+    });
+    const d=await r.json();
+    
+    if(r.ok){
+      alert.className='alert success';
+      alert.textContent='✅ Account created successfully! Please sign in.';
+      alert.style.display='block';
+      setTimeout(()=>showAuth('login'),1800);
+    }else{
+      alert.className='alert error';
+      alert.textContent='❌ '+(d.detail||'Registration failed');
+      alert.style.display='block';
+    }
+  }catch{
+    alert.className='alert error';
+    alert.textContent='❌ Cannot connect to server. Is Docker running?';
+    alert.style.display='block';
+  }
+}
+
+async function doLogin(e){
+  e.preventDefault();
+  const alert=document.getElementById('loginAlert');
+  alert.style.display='none';
+  
+  try{
+    const r=await fetch(`${API}/auth/login`,{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:`username=${encodeURIComponent(document.getElementById('loginEmail').value)}&password=${encodeURIComponent(document.getElementById('loginPassword').value)}`
+    });
+    const d=await r.json();
+    
+    if(r.ok){
+      if(d.role==='admin'){
+        localStorage.setItem('dv_admin',d.access_token);
+        window.location.href='admin.html';
+        return;
+      }
+      token=d.access_token;
+      localStorage.setItem('dv_tok',token);
+      initDashboard(d.name);
+    }else{
+      alert.className='alert error';
+      alert.textContent='❌ '+(d.detail||'Invalid credentials');
+      alert.style.display='block';
+    }
+  }catch{
+    alert.className='alert error';
+    alert.textContent='❌ Cannot connect to server';
+    alert.style.display='block';
+  }
+}
+
+function doLogout(){
+  localStorage.removeItem('dv_tok');
+  token=null;
+  location.reload();
+}
+
+function initDashboard(name){
+  document.getElementById('authWrapper').style.display='none';
+  document.getElementById('sidebar').classList.add('active');
+  document.getElementById('dashboardContent').style.display='block';
+  document.getElementById('navR').innerHTML=`
+    <span style="font-size:14px;color:var(--text-light)" id="userName">${name?'👤 '+name:''}</span>
+    <button class="btn btn-danger" onclick="doLogout()">Logout</button>
+  `;
+  
+  if(!name){
+    fetch(`${API}/auth/me`,{headers:{Authorization:'Bearer '+token}})
+    .then(r=>r.json())
+    .then(d=>{if(d.name)document.getElementById('userName').textContent='👤 '+d.name;})
+    .catch(()=>{});
+  }
+  
+  showPane('upload',0);
+}
+
+function showPane(name,idx){
+  ['upload','docs','verify'].forEach(p=>
+    document.getElementById('pane-'+p).style.display=(p===name?'block':'none')
+  );
+  [0,1,2].forEach(i=>
+    document.getElementById('nav'+i).classList.toggle('active',i===idx)
+  );
+  
+  if(name==='docs')loadDocs();
+}
+
+function apiGet(path){
+  return fetch(API+path,{headers:{Authorization:'Bearer '+token}});
+}
+
+function handleFile(input){
+  const file=input.files[0];
+  const zone=document.getElementById('dropZone');
+  const name=document.getElementById('fileName');
+  
+  if(file){
+    name.textContent='✅ '+file.name;
+    zone.classList.add('has-file');
+  }else{
+    name.textContent='';
+    zone.classList.remove('has-file');
+  }
+}
+
+async function doUpload(e){
+  e.preventDefault();
+  
+  const file=document.getElementById('docFile').files[0];
+  const type=document.getElementById('docType').value;
+  
+  if(!file){
+    showToast('Please select a file','error');
+    return;
+  }
+  if(!type){
+    showToast('Please select document type','error');
+    return;
+  }
+  
+  const spinner=document.getElementById('uploadSpinner');
+  const result=document.getElementById('uploadResult');
+  const btn=document.getElementById('uploadBtn');
+  
+  spinner.classList.add('active');
+  result.classList.remove('active');
+  btn.disabled=true;
+  
+  try{
+    const formData=new FormData();
+    formData.append('file',file);
+    formData.append('document_type',type);
+    formData.append('use_blockchain',false);
+    formData.append('send_email',false);
+    
+    const r=await fetch(`${API}/documents/upload`,{
+      method:'POST',
+      headers:{Authorization:'Bearer '+token},
+      body:formData
+    });
+    const d=await r.json();
+    
+    spinner.classList.remove('active');
+    btn.disabled=false;
+    
+    if(r.ok){
+      const riskColor=d.risk_level==='low'?'green':d.risk_level==='medium'?'yellow':'red';
+      
+      document.getElementById('resultIcon').textContent=d.risk_level==='low'?'✅':'⚠️';
+      document.getElementById('resultTitle').textContent='AI Analysis Complete — '+d.risk_level.toUpperCase()+' RISK';
+      document.getElementById('resultSubtitle').textContent=d.file_name;
+      document.getElementById('resultHash').textContent=d.document_hash;
+      document.getElementById('resultMetrics').innerHTML=`
+        <div class="metric">
+          <div class="metric-label">Fraud Score</div>
+          <div class="metric-value ${riskColor}">${d.fraud_score.toFixed(1)}%</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Risk Level</div>
+          <div class="metric-value ${riskColor}">${d.risk_level.toUpperCase()}</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Status</div>
+          <div class="metric-value blue">PENDING</div>
+        </div>
+      `;
+      document.getElementById('resultInfo').innerHTML=`
+        <div class="status-banner pending">
+          <strong>⏳ Submitted for Admin Review</strong><br><br>
+          Your document has been analyzed and is now in the review queue. An admin will approve or reject it.<br><br>
+          ✅ <strong>Approved</strong> → Hash registered on blockchain<br>
+          ❌ <strong>Rejected</strong> → Flagged with reason in My Documents<br><br>
+          Copy the hash above and use <strong>Verify Hash</strong> to check status anytime.
+        </div>
+      `;
+      
+      result.classList.add('active');
+      showToast('Document uploaded successfully! Awaiting admin review.','success');
+    }else{
+      showToast('❌ '+(d.detail||'Upload failed'),'error');
+    }
+  }catch{
+    spinner.classList.remove('active');
+    btn.disabled=false;
+    showToast('❌ Cannot connect to server','error');
+  }
+}
+
+async function loadDocs(){
+  const spinner=document.getElementById('docsSpinner');
+  const list=document.getElementById('docsList');
+  
+  spinner.classList.add('active');
+  list.innerHTML='';
+  
+  try{
+    const r=await apiGet('/documents/my-documents');
+    const docs=await r.json();
+    
+    spinner.classList.remove('active');
+    
+    if(!Array.isArray(docs)||docs.length===0){
+      list.innerHTML=`
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <p>No documents yet.<br>Upload your first document to get started!</p>
+        </div>
+      `;
+      return;
+    }
+    
+    const banners={
+      pending:{
+        cls:'pending',
+        msg:'⏳ <strong>Pending Admin Review</strong> — Your document is in the verification queue. Status will update once reviewed.'
+      },
+      verified:{
+        cls:'verified',
+        msg:'✅ <strong>Approved by Admin</strong> — Document verified and hash registered on blockchain.'
+      },
+      rejected:{
+        cls:'rejected',
+        msg:'❌ <strong>Rejected by Admin</strong> — Document flagged as invalid or tampered.'
+      }
+    };
+    
+    list.innerHTML=docs.map(d=>{
+      const riskColor=d.risk_level==='low'?'green':d.risk_level==='medium'?'yellow':'red';
+      const banner=banners[d.status]||banners.pending;
+      const blockchainLine=d.status==='verified'
+        ?(d.blockchain_verified
+          ?'<span style="color:var(--approved)">⛓️ Confirmed on blockchain</span>'
+          :'<span style="color:var(--approved)">✅ Approved — Registering on blockchain</span>')
+        :'<span style="color:var(--text-light)">🔗 Awaiting admin approval</span>';
+      
+      return `
+        <div class="doc-item">
+          <div class="doc-header">
+            <div class="doc-name">
+              📄 ${d.file_name}
+              <span class="badge ${d.risk_level}">${d.risk_level}</span>
+              <span class="badge ${d.status}">${d.status}</span>
+            </div>
+            <div class="metric-value ${riskColor}" style="font-size:24px">
+              ${d.fraud_score.toFixed(1)}%
+            </div>
+          </div>
+          
+          <div class="doc-meta">
+            <span>🗂️ ${d.document_type}</span>
+            <span>📅 ${new Date(d.created_at).toLocaleString()}</span>
+            <span>${blockchainLine}</span>
+          </div>
+          
+          <div class="hash-label">SHA-256 Hash</div>
+          <div class="hash-row">
+            <div class="hash-value">${d.document_hash}</div>
+            <button class="copy-btn" onclick="copyHash('${d.document_hash}',this)">Copy</button>
+          </div>
+          
+          <div class="status-banner ${banner.cls}">${banner.msg}</div>
+        </div>
+      `;
+    }).join('');
+    
+  }catch{
+    spinner.classList.remove('active');
+    list.innerHTML=`
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Error loading documents.</p>
+      </div>
+    `;
+  }
+}
+
+async function doVerify(){
+  const hash=document.getElementById('verifyHashInput').value.trim();
+  const result=document.getElementById('verifyResult');
+  
+  if(!hash){
+    showToast('Please paste a document hash','error');
+    return;
+  }
+  
+  result.classList.remove('active');
+  
+  try{
+    const r=await apiGet(`/documents/verify/${hash}`);
+    const d=await r.json();
+    
+    const isValid=d.valid;
+    const riskColor=d.risk_level==='low'?'green':d.risk_level==='medium'?'yellow':'red';
+    const blockchainLine=d.blockchain_verified
+      ?`<span style="color:var(--approved)">⛓️ Confirmed on blockchain — TX: <span style="font-family:monospace;font-size:12px">${d.blockchain_tx||'confirmed'}</span></span>`
+      :(d.status==='verified'
+        ?'<span style="color:var(--approved)">✅ Approved by admin</span>'
+        :(d.status==='rejected'
+          ?'<span style="color:var(--rejected)">❌ Rejected by admin</span>'
+          :'<span style="color:var(--text-light)">⏳ Pending admin review</span>'));
+    
+    result.innerHTML=`
+      <div class="result-header">
+        <div class="result-icon">${isValid?'✅':'❌'}</div>
+        <div>
+          <div class="result-title" style="color:${isValid?'var(--approved)':'var(--rejected)'}">
+            ${isValid?'Document is VALID':'Document NOT Verified'}
+          </div>
+          <div class="result-subtitle">${d.message}</div>
+        </div>
+      </div>
+      
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Fraud Score</div>
+          <div class="metric-value ${riskColor}">${d.fraud_score}%</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Risk Level</div>
+          <div class="metric-value ${riskColor}">${(d.risk_level||'N/A').toUpperCase()}</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Status</div>
+          <div class="metric-value blue">${(d.status||'N/A').toUpperCase()}</div>
+        </div>
+      </div>
+      
+      <div style="font-size:14px;color:var(--text)">${blockchainLine}</div>
+    `;
+    
+    result.classList.add('active');
+    
+  }catch{
+    showToast('❌ Server error','error');
+  }
+}
+
+function copyHash(text,btn){
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✅ Copied';
+    btn.classList.add('copied');
+    setTimeout(()=>{
+      btn.textContent='Copy';
+      btn.classList.remove('copied');
+    },2000);
+  });
+}
+
+let toastTimer;
+function showToast(message,type='success'){
+  const toast=document.getElementById('toast');
+  toast.textContent=message;
+  toast.className=`toast active ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('active'),3500);
+}
+</script>
+</body>
+</html>

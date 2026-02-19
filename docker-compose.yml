@@ -1,0 +1,74 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: doc_verify_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - doc_verify_network
+
+  db:
+    image: postgres:15-alpine
+    container_name: doc_verify_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: doc_verification
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - doc_verify_network
+
+  ganache:
+    image: trufflesuite/ganache:latest
+    container_name: doc_verify_ganache
+    ports:
+      - "8545:8545"
+    command: >
+      --deterministic
+      --accounts 10
+      --defaultBalanceEther 100
+      --gasLimit 10000000
+      --host 0.0.0.0
+    networks:
+      - doc_verify_network
+
+  backend:
+    build: ./backend
+    container_name: doc_verify_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - upload_data:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      ganache:
+        condition: service_started
+    networks:
+      - doc_verify_network
+
+volumes:
+  postgres_data:
+  upload_data:
+
+networks:
+  doc_verify_network:
+    driver: bridge
